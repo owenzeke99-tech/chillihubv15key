@@ -1,0 +1,550 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chilli Hub V15</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --red:#ff263b;
+ --pink:#ff7785;
+ --dark:#090509;
+}
+body{
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:18px;
+ overflow:hidden;
+ background:var(--dark);
+ color:white;
+ font-family:Inter,Arial,sans-serif;
+}
+.bg{
+ position:fixed;inset:0;
+ background:
+ radial-gradient(ellipse at 12% 15%,#c000363b,transparent 42%),
+ radial-gradient(ellipse at 90% 85%,#ff172b32,transparent 43%),
+ linear-gradient(140deg,#16090e,#080508 70%);
+}
+.grid{
+ position:fixed;inset:0;
+ background-image:
+ linear-gradient(#ff454508 1px,transparent 1px),
+ linear-gradient(90deg,#ff454508 1px,transparent 1px);
+ background-size:38px 38px;
+}
+.orb{
+ position:fixed;width:300px;height:300px;
+ border-radius:50%;filter:blur(100px);
+ background:#ff143d38;
+ animation:orb 9s ease-in-out infinite alternate;
+ pointer-events:none;
+}
+.orb.a{top:-130px;left:-100px}
+.orb.b{bottom:-130px;right:-100px;animation-delay:-4s}
+@keyframes orb{
+ to{transform:translate(100px,70px) scale(1.35)}
+}
+#particles{position:fixed;inset:0;pointer-events:none}
+.particle{
+ position:absolute;bottom:-20px;border-radius:50%;
+ background:#ff485b;box-shadow:0 0 12px #ff263b;
+ animation:rise linear infinite;
+}
+@keyframes rise{
+ 0%{transform:translateY(0);opacity:0}
+ 15%{opacity:1}
+ 85%{opacity:.7}
+ 100%{transform:translateY(-110vh) translateX(70px);opacity:0}
+}
+
+/* LOADING */
+#loader{
+ position:fixed;inset:0;z-index:100;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;
+ background:radial-gradient(ellipse at center,#3b0713,#080508 75%);
+ transition:opacity .9s,visibility .9s;
+}
+#loader.hide{opacity:0;visibility:hidden;pointer-events:none}
+.load-content{
+ display:flex;align-items:center;flex-direction:column;
+ animation:loadEnter 1s ease;
+}
+@keyframes loadEnter{
+ from{opacity:0;transform:translateY(25px) scale(.9)}
+ to{opacity:1;transform:none}
+}
+.load-icon-wrap{
+ position:relative;width:145px;height:145px;
+ display:grid;place-items:center;margin-bottom:35px;
+}
+.load-ring{
+ position:absolute;inset:0;
+ border:2px solid transparent;
+ border-top-color:#ff4859;
+ border-right-color:#ff263b;
+ border-radius:50%;
+ animation:spin 2s linear infinite;
+}
+.load-ring.r2{
+ inset:12px;border-top-color:#ffabb2;
+ border-bottom-color:#ff263b;
+ animation:spin 3s linear infinite reverse;
+}
+.load-ring.r3{
+ inset:25px;border:1px dashed #ff5c6c99;
+ animation:spin 12s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-logo{
+ width:85px;height:85px;border-radius:27px;
+ display:grid;place-items:center;font-size:48px;
+ background:linear-gradient(145deg,#ff514b,#940014);
+ box-shadow:0 0 35px #ff263b88;
+ animation:logoBeat 1.5s infinite;
+}
+@keyframes logoBeat{
+ 50%{transform:scale(1.09);box-shadow:0 0 60px #ff263bcc}
+}
+.load-brand{
+ font-size:29px;font-weight:1000;letter-spacing:5px;
+ background:linear-gradient(90deg,#ff626f,#fff,#ff263b);
+ background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.load-sub{margin-top:12px;color:#c6a4a9;font-size:10px;letter-spacing:4px}
+.load-status{
+ margin-top:38px;width:250px;
+ display:flex;justify-content:space-between;
+ font-size:11px;color:#e3b8bd;letter-spacing:1px;
+}
+#percent{color:#ff7580;font-weight:bold}
+.progress{
+ width:250px;height:6px;background:#ffffff17;
+ border-radius:20px;overflow:hidden;margin-top:12px;
+}
+.progress-bar{
+ width:0;height:100%;
+ background:linear-gradient(90deg,#a90020,#ff4355,#ffc0c5);
+ box-shadow:0 0 15px #ff263b;
+}
+.load-footer{margin-top:18px;color:#806c71;font-size:9px;letter-spacing:2px}
+
+/* MAIN MENU */
+.card{
+ position:relative;width:min(435px,100%);
+ padding:34px 25px 25px;border-radius:27px;
+ background:linear-gradient(145deg,#261419f5,#100a0df7);
+ border:1px solid #ff4c5c66;
+ box-shadow:0 0 75px #ff17302c,inset 0 1px #ffffff1c;
+ backdrop-filter:blur(20px);
+ opacity:0;transform:translateY(45px) scale(.92);
+ transition:opacity .9s,transform .9s;
+ isolation:isolate;
+}
+.card.show{opacity:1;transform:translateY(0) scale(1)}
+.card:before{
+ content:"";position:absolute;inset:-2px;
+ border-radius:29px;padding:2px;
+ background:conic-gradient(
+ from var(--angle,0deg),
+ transparent,#ff263b,#ffabb2,#790014,transparent,#ff263b
+ );
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,
+ linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;
+ pointer-events:none;
+ animation:borderSpin 7s linear infinite;
+}
+@property --angle{
+ syntax:"<angle>";
+ initial-value:0deg;
+ inherits:false;
+}
+@keyframes borderSpin{to{--angle:360deg}}
+.card:after{
+ content:"";position:absolute;
+ width:180px;height:180px;top:20%;left:50%;
+ transform:translateX(-50%);
+ background:#ff263b13;filter:blur(65px);
+ z-index:-1;pointer-events:none;
+ animation:menuGlow 4s infinite alternate;
+}
+@keyframes menuGlow{
+ to{opacity:.35;transform:translateX(-50%) scale(1.7)}
+}
+
+/* TIMER */
+.timer{
+ position:absolute;top:14px;right:14px;
+ display:flex;align-items:center;gap:7px;
+ padding:8px 11px;border-radius:10px;
+ border:1px solid #ff515766;
+ background:#ff263b15;color:#ff9ba3;
+ font-size:10px;font-weight:800;
+ box-shadow:0 0 15px #ff263b22;
+}
+.timer-icon{font-size:14px;animation:clockPulse 2s infinite}
+@keyframes clockPulse{50%{transform:scale(1.2)}}
+
+/* LOGO MENU - PEPPER */
+.brand-logo{
+ position:relative;
+ width:108px;height:108px;
+ margin:20px auto 22px;
+ display:grid;place-items:center;
+}
+.logo-halo{
+ position:absolute;inset:0;
+ border:1px solid #ff667655;
+ border-radius:31px;
+ transform:rotate(45deg);
+ animation:haloSpin 12s linear infinite;
+}
+.logo-halo.two{
+ inset:8px;border:1px dashed #ff263b99;
+ border-radius:27px;
+ animation:haloSpin 16s linear infinite reverse;
+}
+@keyframes haloSpin{to{transform:rotate(405deg)}}
+
+.logo-core{
+ position:relative;width:76px;height:76px;
+ border-radius:25px;
+ display:grid;place-items:center;
+ background:linear-gradient(145deg,#ff554e,#a50018 65%,#57000d);
+ border:1px solid #ff9b9b88;
+ box-shadow:
+ 0 0 25px #ff263b99,
+ 0 0 60px #ff263b44,
+ inset 0 2px 5px #ffffff55,
+ inset 0 -7px 15px #39000c;
+ animation:coreFloat 3s ease-in-out infinite;
+}
+.logo-core:before{
+ content:"";position:absolute;inset:5px;
+ border-radius:20px;
+ border:1px solid #ffffff33;
+}
+
+/* THAY CHỮ CH BẰNG LOGO 🌶️ */
+.logo-pepper-main{
+ position:relative;
+ display:block;
+ font-size:43px;
+ line-height:1;
+ filter:drop-shadow(0 0 10px #ffb0a5)
+        drop-shadow(0 0 18px #ff263b);
+ animation:pepperMainMove 2.5s ease-in-out infinite;
+}
+@keyframes pepperMainMove{
+ 0%,100%{transform:translateY(0) rotate(-8deg) scale(1)}
+ 50%{transform:translateY(-5px) rotate(8deg) scale(1.12)}
+}
+@keyframes coreFloat{
+ 0%,100%{transform:translateY(0) rotate(-3deg)}
+ 50%{transform:translateY(-7px) rotate(3deg)}
+}
+
+/* TITLE */
+h1{
+ text-align:center;font-size:29px;font-weight:1000;
+ letter-spacing:2px;
+ background:linear-gradient(90deg,#ff737d,#fff,#ff374b);
+ background-size:200%;
+ background-clip:text;-webkit-background-clip:text;
+ color:transparent;animation:shine 4s linear infinite;
+}
+@keyframes shine{to{background-position:200% center}}
+.subtitle{
+ text-align:center;margin-top:9px;
+ font-size:10px;letter-spacing:3px;color:#bba3a6;
+}
+.line{
+ height:1px;margin:25px 0;
+ background:linear-gradient(90deg,transparent,#ff515dbb,transparent);
+}
+
+/* KEY SECTION */
+.label{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:11px;
+ font-size:10px;letter-spacing:1px;color:#d7bfc2;
+}
+.online{color:#4cf19b}
+.keybox{
+ position:relative;overflow:hidden;
+ padding:17px 12px;background:#090708;
+ border:1px solid #91323d;border-radius:13px;
+ color:#ff9299;font-size:13px;line-height:1.7;
+ text-align:center;overflow-wrap:anywhere;
+ box-shadow:inset 0 0 25px #ff17171c;
+ animation:keyAppear .8s ease;
+ transition:.35s;
+}
+@keyframes keyAppear{
+ from{opacity:0;transform:scale(.95);filter:blur(5px)}
+ to{opacity:1;transform:scale(1);filter:blur(0)}
+}
+.keybox:before{
+ content:"";position:absolute;
+ top:-100%;left:-65%;width:45%;height:300%;
+ transform:rotate(25deg);
+ background:linear-gradient(90deg,transparent,#ffffff35,transparent);
+ animation:scan 3s ease-in-out infinite;
+ pointer-events:none;
+}
+@keyframes scan{
+ 0%{left:-65%}
+ 70%,100%{left:145%}
+}
+.keybox:hover{
+ border-color:#ff6470;
+ box-shadow:0 0 25px #ff263b44,inset 0 0 25px #ff171722;
+}
+
+/* COPY BUTTON */
+.copy{
+ position:relative;overflow:hidden;
+ width:100%;margin-top:17px;padding:16px;
+ border:1px solid #ff9ba366;border-radius:12px;
+ background:linear-gradient(100deg,#ff4c48,#bd001c);
+ color:white;font-size:13px;font-weight:900;
+ letter-spacing:1.5px;cursor:pointer;
+ box-shadow:0 8px 28px #ff24243d;
+ transition:.3s;
+}
+.copy:before{
+ content:"";position:absolute;top:0;left:-130%;
+ width:80%;height:100%;
+ transform:skewX(-25deg);
+ background:linear-gradient(90deg,transparent,#ffffff55,transparent);
+ transition:.7s;
+}
+.copy:hover:before{left:150%}
+.copy:hover{
+ transform:translateY(-4px);
+ box-shadow:0 12px 35px #ff242466;
+ filter:brightness(1.15);
+}
+.copy:active{transform:scale(.96)}
+.status{
+ text-align:center;margin-top:15px;
+ min-height:14px;font-size:11px;color:#b5a2a5;
+}
+.footer{
+ text-align:center;margin-top:23px;
+ font-size:9px;color:#8b7479;letter-spacing:1.5px;
+}
+
+/* MENU ENTRANCE */
+.card.show .brand-logo{animation:menuLogoEnter 1s .3s both}
+.card.show h1{animation:titleEnter .8s .45s both,shine 4s 1.3s linear infinite}
+.card.show .keybox{animation:keyAppear .8s .7s both}
+.card.show .copy{animation:buttonEnter .7s .9s both}
+@keyframes menuLogoEnter{
+ from{opacity:0;transform:scale(.4) rotate(-90deg)}
+ to{opacity:1;transform:scale(1) rotate(0)}
+}
+@keyframes titleEnter{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes buttonEnter{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="grid"></div>
+<div class="orb a"></div>
+<div class="orb b"></div>
+<div id="particles"></div>
+
+<!-- LOADING -->
+<div id="loader">
+ <div class="load-content">
+  <div class="load-icon-wrap">
+   <div class="load-ring"></div>
+   <div class="load-ring r2"></div>
+   <div class="load-ring r3"></div>
+   <div class="load-logo">🌶️</div>
+  </div>
+  <div class="load-brand">CHILLI HUB</div>
+  <div class="load-sub">V15 · PREMIUM KEY SYSTEM</div>
+  <div class="load-status">
+   <span id="loadText">INITIALIZING SYSTEM</span>
+   <span id="percent">0%</span>
+  </div>
+  <div class="progress">
+   <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="load-footer">PLEASE WAIT · LOADING EXPERIENCE</div>
+ </div>
+</div>
+
+<!-- MAIN MENU -->
+<main class="card" id="menu">
+ <div class="timer">
+  <span class="timer-icon">◷</span>
+  <span id="countdown">24:00:00</span>
+ </div>
+
+ <div class="brand-logo">
+  <div class="logo-halo"></div>
+  <div class="logo-halo two"></div>
+  <div class="logo-core">
+   <span class="logo-pepper-main">🌶️</span>
+  </div>
+ </div>
+
+ <h1>CHILLI HUB V15</h1>
+ <div class="subtitle">PREMIUM KEY SYSTEM</div>
+
+ <div class="line"></div>
+
+ <div class="label">
+  <span>YOUR ACCESS KEY</span>
+  <span class="online">● ONLINE</span>
+ </div>
+
+ <div class="keybox" id="key">Loading...</div>
+
+ <button class="copy" onclick="copyKey()">
+  ✦ &nbsp; COPY KEY
+ </button>
+
+ <div class="status" id="status">Your key is ready.</div>
+
+ <div class="line"></div>
+ <div class="footer">CHILLI HUB V15 · PREMIUM EXPERIENCE</div>
+</main>
+
+<script>
+const PREFIX="ChilliHubV15";
+const REQUIRED="jsoe";
+const DURATION=24*60*60*1000;
+
+const keyElement=document.getElementById("key");
+const timerElement=document.getElementById("countdown");
+const statusElement=document.getElementById("status");
+
+/* PARTICLES */
+const area=document.getElementById("particles");
+for(let i=0;i<55;i++){
+ const p=document.createElement("div");
+ p.className="particle";
+ const size=2+Math.random()*3;
+ p.style.width=size+"px";
+ p.style.height=size+"px";
+ p.style.left=Math.random()*100+"%";
+ p.style.animationDuration=(5+Math.random()*10)+"s";
+ p.style.animationDelay=(-Math.random()*12)+"s";
+ area.appendChild(p);
+}
+
+/* KEY GENERATOR */
+function generateKey(){
+ const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+ let random="";
+ for(let i=0;i<20;i++){
+  random+=chars[Math.floor(Math.random()*chars.length)];
+ }
+ const position=Math.floor(Math.random()*21);
+ const part=random.slice(0,position)+REQUIRED+random.slice(position);
+ return PREFIX+part;
+}
+
+function createNewKey(){
+ const key=generateKey();
+ const expires=Date.now()+DURATION;
+ localStorage.setItem("chilli_v15_key",key);
+ localStorage.setItem("chilli_v15_expires",expires);
+ keyElement.textContent=key;
+ keyElement.style.animation="none";
+ void keyElement.offsetWidth;
+ keyElement.style.animation="keyAppear .8s ease";
+ statusElement.textContent="✦ NEW KEY GENERATED!";
+}
+
+function loadKey(){
+ const key=localStorage.getItem("chilli_v15_key");
+ const expires=Number(localStorage.getItem("chilli_v15_expires"));
+ if(!key||!expires||Date.now()>=expires){
+  createNewKey();
+ }else{
+  keyElement.textContent=key;
+ }
+}
+
+/* TIMER */
+function updateTimer(){
+ let expires=Number(localStorage.getItem("chilli_v15_expires"));
+ let remaining=expires-Date.now();
+ if(remaining<=0){
+  createNewKey();
+  expires=Number(localStorage.getItem("chilli_v15_expires"));
+  remaining=expires-Date.now();
+ }
+ const h=Math.floor(remaining/3600000);
+ const m=Math.floor(remaining%3600000/60000);
+ const s=Math.floor(remaining%60000/1000);
+ timerElement.textContent=
+  String(h).padStart(2,"0")+":"+
+  String(m).padStart(2,"0")+":"+
+  String(s).padStart(2,"0");
+}
+
+/* COPY */
+function copyKey(){
+ navigator.clipboard.writeText(keyElement.textContent).then(()=>{
+  statusElement.textContent="✓ KEY COPIED SUCCESSFULLY!";
+ }).catch(()=>{
+  statusElement.textContent="Please copy the key manually.";
+ });
+}
+
+/* LOADING */
+const bar=document.getElementById("progressBar");
+const percent=document.getElementById("percent");
+const loadText=document.getElementById("loadText");
+const messages=[
+ "INITIALIZING SYSTEM",
+ "LOADING CHILLI HUB",
+ "PREPARING KEY MENU",
+ "ACTIVATING EFFECTS",
+ "SYSTEM READY"
+];
+let progress=0;
+let messageIndex=0;
+const loading=setInterval(()=>{
+ progress+=1;
+ bar.style.width=progress+"%";
+ percent.textContent=progress+"%";
+ const next=Math.min(4,Math.floor(progress/20));
+ if(next!==messageIndex){
+  messageIndex=next;
+  loadText.textContent=messages[next];
+ }
+ if(progress>=100)clearInterval(loading);
+},30);
+
+/* START */
+loadKey();
+updateTimer();
+setInterval(updateTimer,1000);
+
+setTimeout(()=>{
+ document.getElementById("loader").classList.add("hide");
+ document.getElementById("menu").classList.add("show");
+},3400);
+</script>
+</body>
+</html>
